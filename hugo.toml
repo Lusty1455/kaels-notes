@@ -1,0 +1,35 @@
+baseURL = "https://blog.linkael.co.uk/"
+languageCode = "en-us"
+title = "Kael's Notes"
+theme = "PaperMod"
+enableRobotsTXT = true
+buildDrafts = false
+
+[params]
+  author = "Kael Lin"
+  description = "Notes on programming and everyday tech"
+  defaultTheme = "auto"
+  ShowReadingTime = true
+  ShowToc = true
+  ShowCodeCopyButtons = true
+  ShowShareButtons = false
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+
+[[menu.main]]
+  identifier = "posts"
+  name = "Posts"
+  url = "/posts/"
+  weight = 1
+
+[[menu.main]]
+  identifier = "trading"
+  name = "Trading"
+  url = "/trading/"
+  weight = 2
+
+[[menu.main]]
+  identifier = "about"
+  name = "About"
+  url = "/about/"
+  weight = 3
