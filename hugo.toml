@@ -1,4 +1,4 @@
-baseURL = "https://blog.linkael.co.uk/"
+baseURL = "https://blog.notes2keven.dpdns.org/"
 languageCode = "en-us"
 title = "Kael's Notes"
 theme = "PaperMod"
@@ -15,6 +15,10 @@ buildDrafts = false
   ShowShareButtons = false
   ShowPostNavLinks = true
   ShowBreadCrumbs = true
+
+[params.homeInfoParams]
+  Title = "Kael's Notes"
+  Content = "Notes on programming, homelab, trading, and everyday tech."
 
 [[menu.main]]
   identifier = "posts"
