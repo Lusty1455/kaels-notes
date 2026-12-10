@@ -1,0 +1,20 @@
+{{- $giscus := site.Params.giscus -}}
+{{- if and $giscus $giscus.repo $giscus.repoId $giscus.categoryId -}}
+<div class="giscus-wrapper" style="margin-top: 2rem;">
+  <script src="https://giscus.app/client.js"
+    data-repo="{{ $giscus.repo }}"
+    data-repo-id="{{ $giscus.repoId }}"
+    data-category="{{ $giscus.category | default "Announcements" }}"
+    data-category-id="{{ $giscus.categoryId }}"
+    data-mapping="{{ $giscus.mapping | default "pathname" }}"
+    data-strict="{{ $giscus.strict | default "0" }}"
+    data-reactions-enabled="{{ $giscus.reactionsEnabled | default "1" }}"
+    data-emit-metadata="{{ $giscus.emitMetadata | default "0" }}"
+    data-input-position="{{ $giscus.inputPosition | default "top" }}"
+    data-theme="{{ $giscus.theme | default "preferred_color_scheme" }}"
+    data-lang="{{ $giscus.lang | default "en" }}"
+    crossorigin="anonymous"
+    async>
+  </script>
+</div>
+{{- end -}}

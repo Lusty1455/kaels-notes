@@ -5,6 +5,20 @@ theme = "PaperMod"
 enableRobotsTXT = true
 buildDrafts = false
 
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+    [markup.goldmark.extensions]
+      [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [['\[', '\]'], ['$$', '$$']]
+          inline = [['\(', '\)']]
+
 [params]
   author = "Kael Lin"
   description = "Notes on programming and everyday tech"
@@ -15,10 +29,36 @@ buildDrafts = false
   ShowShareButtons = false
   ShowPostNavLinks = true
   ShowBreadCrumbs = true
+  ShowAllPagesInArchive = true
+  comments = true
+  math = true
+  mermaid = true
 
 [params.homeInfoParams]
   Title = "Kael's Notes"
   Content = "Notes on programming, homelab, trading, and everyday tech."
+
+[params.fuseOpts]
+  isCaseSensitive = false
+  shouldSort = true
+  location = 0
+  distance = 1000
+  threshold = 0.4
+  minMatchCharLength = 0
+  keys = ["title", "permalink", "summary", "content"]
+
+[params.giscus]
+  repo = "Lusty1455/kaels-notes"
+  repoId = ""
+  category = "Announcements"
+  categoryId = ""
+  mapping = "pathname"
+  strict = "0"
+  reactionsEnabled = "1"
+  emitMetadata = "0"
+  inputPosition = "top"
+  theme = "preferred_color_scheme"
+  lang = "en"
 
 [[menu.main]]
   identifier = "posts"
@@ -33,7 +73,19 @@ buildDrafts = false
   weight = 2
 
 [[menu.main]]
+  identifier = "archives"
+  name = "Archives"
+  url = "/archives/"
+  weight = 3
+
+[[menu.main]]
+  identifier = "search"
+  name = "Search"
+  url = "/search/"
+  weight = 4
+
+[[menu.main]]
   identifier = "about"
   name = "About"
   url = "/about/"
-  weight = 3
+  weight = 5
