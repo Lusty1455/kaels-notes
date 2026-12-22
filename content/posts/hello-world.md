@@ -23,5 +23,5 @@ $$
 flowchart LR
     A[Markdown] --> B[Hugo + PaperMod]
     B --> C[Cloudflare Pages]
-    C --> D[blog.notes2keven.dpdns.org]
+    C --> D[github.gv.uy]
 ```
