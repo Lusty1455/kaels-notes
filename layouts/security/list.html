@@ -1,0 +1,804 @@
+{{- define "main" }}
+
+{{- if not .IsHome | and .Title }}
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+  <h1>
+    {{ .Title }}
+  </h1>
+  {{- if .Description }}
+  <div class="post-description">
+    {{ .Description | markdownify }}
+  </div>
+  {{- end }}
+</header>
+{{- end }}
+
+{{- if .Content }}
+<div class="post-content md-content">
+  {{- if not (.Param "disableAnchoredHeadings") }}
+  {{- partial "anchored_headings.html" .Content -}}
+  {{- else }}{{ .Content }}{{ end }}
+</div>
+{{- end }}
+
+<style>
+  .sec-dash {
+    margin: var(--content-gap) 0;
+  }
+  .sec-statusbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--entry);
+    font-size: 13px;
+    color: var(--secondary);
+  }
+  .sec-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--primary);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .sec-badge .sec-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--secondary);
+    flex: 0 0 auto;
+  }
+  .sec-badge.is-ok .sec-dot { background: #22a06b; }
+  .sec-badge.is-down .sec-dot { background: #d1495b; }
+  .sec-statusbar .sec-spacer { flex: 1 1 auto; }
+  .sec-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--primary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .sec-refresh:hover:not(:disabled) {
+    border-color: var(--tertiary);
+    background: var(--entry);
+  }
+  .sec-refresh:disabled { opacity: 0.55; cursor: progress; }
+
+  .sec-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .sec-kpi {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--entry);
+  }
+  .sec-kpi .sec-kpi-label {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--secondary);
+  }
+  .sec-kpi .sec-kpi-value {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .sec-kpi.is-alert .sec-kpi-value { color: #d1495b; }
+  .sec-kpi.is-warn .sec-kpi-value { color: #c9821b; }
+
+  .sec-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--entry);
+  }
+  .sec-filters input[type="search"],
+  .sec-filters select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    color: var(--primary);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+  }
+  .sec-filters input[type="search"] { flex: 1 1 190px; min-width: 140px; }
+  .sec-filters input[type="search"]:focus,
+  .sec-filters select:focus { border-color: var(--tertiary); }
+  .sec-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sec-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--secondary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .sec-pill:hover { color: var(--primary); border-color: var(--tertiary); }
+  .sec-pill[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--theme);
+    font-weight: 600;
+  }
+
+  .sec-notice {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid #c9821b;
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    color: var(--content);
+    font-size: 13px;
+  }
+  .sec-notice.is-error { border-left-color: #d1495b; }
+
+  .sec-list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+  .sec-card {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--entry);
+    transition: border-color 0.2s;
+  }
+  .sec-card:hover { border-color: var(--tertiary); }
+  .sec-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .sec-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .sec-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--secondary);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .sec-tag.sev-critical { color: #ffffff; background: #b3243b; border-color: #b3243b; }
+  .sec-tag.sev-high { color: #ffffff; background: #d1495b; border-color: #d1495b; }
+  .sec-tag.sev-medium { color: #1f1f1f; background: #e0a83a; border-color: #e0a83a; }
+  .sec-tag.sev-low { color: #1f1f1f; background: #9fc8a2; border-color: #9fc8a2; }
+  .sec-tag.tag-kev { color: var(--theme); background: var(--primary); border-color: var(--primary); }
+  .sec-tag.tag-ransom { color: #ffffff; background: #7a1f8f; border-color: #7a1f8f; }
+
+  .sec-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0 0 6px;
+    color: var(--primary);
+  }
+  .sec-title a { color: inherit; text-decoration: none; }
+  .sec-title a:hover { text-decoration: underline; }
+  .sec-summary {
+    margin: 0 0 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--content);
+  }
+  .sec-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12px;
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .sec-meta span strong { color: var(--primary); font-weight: 600; }
+
+  .sec-state {
+    padding: 26px 16px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    color: var(--secondary);
+    font-size: 14px;
+  }
+  .sec-state .sec-state-btn {
+    margin-top: 12px;
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--entry);
+    color: var(--primary);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .sec-loadmore {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--entry);
+    color: var(--primary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .sec-loadmore:hover { border-color: var(--tertiary); }
+
+  .sec-skeleton {
+    height: 96px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: linear-gradient(90deg, var(--code-bg) 25%, var(--entry) 50%, var(--code-bg) 75%);
+    background-size: 400% 100%;
+    animation: sec-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes sec-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+  }
+
+  .sec-subhead {
+    margin: 32px 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .sec-subnote {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--secondary);
+  }
+
+  @media (max-width: 720px) {
+    .sec-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sec-filters { padding: 10px; }
+    .sec-filters input[type="search"],
+    .sec-filters select { flex: 1 1 100%; width: 100%; }
+  }
+</style>
+
+<div class="sec-dash">
+  <div class="sec-statusbar">
+    <span class="sec-badge" id="sec-badge-kev"><span class="sec-dot"></span><span id="sec-badge-kev-text">CISA KEV</span></span>
+    <span class="sec-badge" id="sec-badge-ghsa"><span class="sec-dot"></span><span id="sec-badge-ghsa-text">GHSA</span></span>
+    <span class="sec-spacer"></span>
+    <span id="sec-updated">Not loaded</span>
+    <button type="button" class="sec-refresh" id="sec-refresh">Refresh</button>
+  </div>
+
+  <div class="sec-kpis">
+    <div class="sec-kpi">
+      <div class="sec-kpi-label">Total Tracked</div>
+      <div class="sec-kpi-value" id="sec-kpi-total">–</div>
+    </div>
+    <div class="sec-kpi is-warn">
+      <div class="sec-kpi-label">In CISA KEV</div>
+      <div class="sec-kpi-value" id="sec-kpi-kev">–</div>
+    </div>
+    <div class="sec-kpi is-alert">
+      <div class="sec-kpi-label">Critical / High</div>
+      <div class="sec-kpi-value" id="sec-kpi-sev">–</div>
+    </div>
+    <div class="sec-kpi is-alert">
+      <div class="sec-kpi-label">Ransomware Known</div>
+      <div class="sec-kpi-value" id="sec-kpi-ransom">–</div>
+    </div>
+  </div>
+
+  <div class="sec-filters">
+    <input type="search" id="sec-search" placeholder="Search CVE, GHSA, vendor, keyword…" aria-label="Search advisories" />
+    <div class="sec-pills" role="group" aria-label="Filter by source">
+      <button type="button" class="sec-pill" data-source="all" aria-pressed="true">All</button>
+      <button type="button" class="sec-pill" data-source="kev" aria-pressed="false">CISA KEV</button>
+      <button type="button" class="sec-pill" data-source="ghsa" aria-pressed="false">GHSA</button>
+    </div>
+    <select id="sec-severity" aria-label="Filter by severity">
+      <option value="all">All severities</option>
+      <option value="critical">Critical</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+      <option value="unknown">Unknown</option>
+    </select>
+    <select id="sec-sort" aria-label="Sort advisories">
+      <option value="newest">Newest</option>
+      <option value="cvss">Highest CVSS</option>
+      <option value="due">KEV Due Date</option>
+      <option value="epss">Highest EPSS</option>
+    </select>
+  </div>
+
+  <div id="sec-notice-slot"></div>
+  <div class="sec-list" id="sec-list" aria-live="polite"></div>
+  <div id="sec-loadmore-slot"></div>
+</div>
+
+<h2 class="sec-subhead">Personal Advisories &amp; Notes</h2>
+
+{{- $pages := .RegularPages }}
+{{- if $pages }}
+{{- range $pages }}
+<article class="post-entry">
+  {{- $isHidden := (.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false }}
+  {{- partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" $isHidden) }}
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">
+      {{- .Title }}
+      {{- if .Draft }}
+      <span class="entry-hint" title="Draft">
+        <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" fill="currentColor">
+          <path d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
+        </svg>
+      </span>
+      {{- end }}
+    </h2>
+  </header>
+  {{- if (ne (.Param "hideSummary") true) }}
+  <div class="entry-content">
+    <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}</p>
+  </div>
+  {{- end }}
+  {{- if not (.Param "hideMeta") }}
+  <footer class="entry-footer">
+    {{- partial "post_meta.html" . -}}
+  </footer>
+  {{- end }}
+  <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+</article>
+{{- end }}
+{{- else }}
+<div class="sec-state">
+  No personal security advisories or notes have been published yet. Check back soon.
+</div>
+{{- end }}
+
+<script>
+(function () {
+  "use strict";
+
+  var FEED_URL = "/api/cves";
+  var PAGE_SIZE = 20;
+
+  var state = {
+    items: [],
+    filtered: [],
+    shown: PAGE_SIZE,
+    source: "all",
+    severity: "all",
+    sort: "newest",
+    query: "",
+    loading: false,
+    error: null,
+    degraded: false,
+    sources: null,
+    fetchedAt: null,
+  };
+
+  var els = {
+    list: document.getElementById("sec-list"),
+    loadMoreSlot: document.getElementById("sec-loadmore-slot"),
+    noticeSlot: document.getElementById("sec-notice-slot"),
+    search: document.getElementById("sec-search"),
+    severity: document.getElementById("sec-severity"),
+    sort: document.getElementById("sec-sort"),
+    refresh: document.getElementById("sec-refresh"),
+    updated: document.getElementById("sec-updated"),
+    kpiTotal: document.getElementById("sec-kpi-total"),
+    kpiKev: document.getElementById("sec-kpi-kev"),
+    kpiSev: document.getElementById("sec-kpi-sev"),
+    kpiRansom: document.getElementById("sec-kpi-ransom"),
+    badgeKev: document.getElementById("sec-badge-kev"),
+    badgeKevText: document.getElementById("sec-badge-kev-text"),
+    badgeGhsa: document.getElementById("sec-badge-ghsa"),
+    badgeGhsaText: document.getElementById("sec-badge-ghsa-text"),
+    pills: Array.prototype.slice.call(document.querySelectorAll(".sec-pill")),
+  };
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function clear(node) {
+    while (node && node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function safeHttps(value) {
+    if (typeof value !== "string") return null;
+    var trimmed = value.trim();
+    if (trimmed.toLowerCase().indexOf("https://") !== 0) return null;
+    try {
+      var parsed = new URL(trimmed);
+      if (parsed.protocol !== "https:") return null;
+      return parsed.toString();
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function formatDate(value) {
+    if (typeof value !== "string" || !value) return "—";
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return "—";
+    return d.toISOString().slice(0, 10);
+  }
+
+  function formatDateTime(value) {
+    if (typeof value !== "string" || !value) return "";
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return "";
+    return d.toISOString().replace("T", " ").slice(0, 16) + " UTC";
+  }
+
+  function severityLabel(sev) {
+    if (typeof sev !== "string" || !sev) return "unknown";
+    return sev.toLowerCase();
+  }
+
+  function matchesQuery(item, q) {
+    if (!q) return true;
+    var haystack = [
+      item.cveId,
+      item.ghsaId,
+      item.title,
+      item.summary,
+      item.vendorOrPackage,
+      Array.isArray(item.cwes) ? item.cwes.join(" ") : "",
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return haystack.indexOf(q) !== -1;
+  }
+
+  function applyFilters() {
+    var q = state.query.trim().toLowerCase();
+    var out = state.items.filter(function (item) {
+      if (state.source === "kev" && !item.inKev) return false;
+      if (state.source === "ghsa") {
+        var src = Array.isArray(item.sources) ? item.sources : [];
+        if (src.indexOf("ghsa") === -1) return false;
+      }
+      if (state.severity !== "all" && severityLabel(item.severity) !== state.severity) return false;
+      return matchesQuery(item, q);
+    });
+
+    var sortMode = state.sort;
+    out.sort(function (a, b) {
+      if (sortMode === "cvss") {
+        var cv = (b.cvss === null || b.cvss === undefined ? -1 : b.cvss) - (a.cvss === null || a.cvss === undefined ? -1 : a.cvss);
+        if (cv !== 0) return cv;
+      } else if (sortMode === "epss") {
+        var ep = (b.epss === null || b.epss === undefined ? -1 : b.epss) - (a.epss === null || a.epss === undefined ? -1 : a.epss);
+        if (ep !== 0) return ep;
+      } else if (sortMode === "due") {
+        var da = a.dueDate ? Date.parse(a.dueDate) : NaN;
+        var db = b.dueDate ? Date.parse(b.dueDate) : NaN;
+        var aHas = !isNaN(da);
+        var bHas = !isNaN(db);
+        if (aHas && bHas && da !== db) return da - db;
+        if (aHas !== bHas) return aHas ? -1 : 1;
+      }
+      var dt = (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
+      if (dt !== 0) return dt;
+      if (!!a.inKev !== !!b.inKev) return a.inKev ? -1 : 1;
+      return ((b.cvss || -1) - (a.cvss || -1));
+    });
+
+    state.filtered = out;
+    state.shown = PAGE_SIZE;
+    renderList();
+  }
+
+  function buildCard(item) {
+    var card = el("article", "sec-card");
+    var top = el("div", "sec-card-top");
+
+    var idText = item.cveId || item.ghsaId || item.id || "Advisory";
+    top.appendChild(el("span", "sec-id", idText));
+
+    if (item.ghsaId && item.cveId) top.appendChild(el("span", "sec-tag", item.ghsaId));
+
+    var sev = severityLabel(item.severity);
+    if (sev !== "unknown") top.appendChild(el("span", "sec-tag sev-" + sev, sev.toUpperCase()));
+    else top.appendChild(el("span", "sec-tag", "SEVERITY N/A"));
+
+    if (item.inKev) top.appendChild(el("span", "sec-tag tag-kev", "CISA KEV"));
+    if (item.ransomware) top.appendChild(el("span", "sec-tag tag-ransom", "Ransomware"));
+
+    card.appendChild(top);
+
+    var titleNode = el("h3", "sec-title");
+    var href = safeHttps(item.url);
+    if (href) {
+      var link = el("a", null, item.title || idText);
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      titleNode.appendChild(link);
+    } else {
+      titleNode.textContent = item.title || idText;
+    }
+    card.appendChild(titleNode);
+
+    if (item.summary) card.appendChild(el("p", "sec-summary", item.summary));
+
+    var meta = el("div", "sec-meta");
+    function metaItem(label, value) {
+      if (value === undefined || value === null || value === "") return;
+      var wrap = el("span");
+      wrap.appendChild(el("strong", null, label + ": "));
+      wrap.appendChild(document.createTextNode(String(value)));
+      meta.appendChild(wrap);
+    }
+    metaItem("Date", formatDate(item.date));
+    if (item.cvss !== null && item.cvss !== undefined) metaItem("CVSS", Number(item.cvss).toFixed(1));
+    if (item.epss !== null && item.epss !== undefined) metaItem("EPSS", Number(item.epss).toFixed(2) + "%");
+    if (item.dueDate) metaItem("KEV Due", formatDate(item.dueDate));
+    if (item.vendorOrPackage) metaItem("Affected", item.vendorOrPackage);
+    if (Array.isArray(item.cwes) && item.cwes.length) metaItem("CWE", item.cwes.join(", "));
+    card.appendChild(meta);
+
+    return card;
+  }
+
+  function renderList() {
+    clear(els.list);
+    clear(els.loadMoreSlot);
+
+    if (state.loading) {
+      renderSkeletons();
+      return;
+    }
+
+    if (state.error) {
+      renderError();
+      return;
+    }
+
+    if (!state.filtered.length) {
+      var empty = el(
+        "div",
+        "sec-state",
+        state.items.length
+          ? "No advisories match your filters."
+          : "No advisories available right now."
+      );
+      els.list.appendChild(empty);
+      return;
+    }
+
+    var slice = state.filtered.slice(0, state.shown);
+    var frag = document.createDocumentFragment();
+    slice.forEach(function (item) {
+      frag.appendChild(buildCard(item));
+    });
+    els.list.appendChild(frag);
+
+    if (state.filtered.length > state.shown) {
+      var remaining = state.filtered.length - state.shown;
+      var btn = el("button", "sec-loadmore", "Load more (" + remaining + " remaining)");
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        state.shown += PAGE_SIZE;
+        renderList();
+      });
+      els.loadMoreSlot.appendChild(btn);
+    }
+  }
+
+  function renderSkeletons() {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 4; i += 1) frag.appendChild(el("div", "sec-skeleton"));
+    els.list.appendChild(frag);
+  }
+
+  function renderError() {
+    var box = el("div", "sec-state", state.error || "Failed to load advisories.");
+    var btn = el("button", "sec-state-btn", "Retry");
+    btn.type = "button";
+    btn.addEventListener("click", function () {
+      loadFeed(true);
+    });
+    box.appendChild(document.createElement("br"));
+    box.appendChild(btn);
+    els.list.appendChild(box);
+  }
+
+  function renderNotice() {
+    clear(els.noticeSlot);
+    if (!state.degraded) return;
+    var names = [];
+    if (state.sources && state.sources.kev && !state.sources.kev.ok) names.push("CISA KEV");
+    if (state.sources && state.sources.ghsa && !state.sources.ghsa.ok) names.push("GitHub Security Advisories");
+    var label = names.length ? names.join(" and ") : "One upstream source";
+    var notice = el(
+      "div",
+      "sec-notice",
+      "Partial data: " + label + " is temporarily unavailable. Showing results from the remaining source."
+    );
+    els.noticeSlot.appendChild(notice);
+  }
+
+  function renderBadges() {
+    var s = state.sources || {};
+    function apply(badgeEl, textEl, name, info, extra) {
+      clear(badgeEl);
+      var dot = el("span", "sec-dot");
+      badgeEl.className = "sec-badge " + (info && info.ok ? "is-ok" : "is-down");
+      badgeEl.appendChild(dot);
+      var text = name;
+      if (info && info.ok) {
+        text += " · " + (info.count || 0);
+        if (extra) text += " · " + extra;
+      } else if (info) {
+        text += " · down";
+      } else {
+        text += " · n/a";
+      }
+      var span = el("span", null, text);
+      span.id = textEl.id;
+      badgeEl.appendChild(span);
+    }
+    apply(els.badgeKev, els.badgeKevText, "CISA KEV", s.kev, s.kev && s.kev.updatedAt ? formatDate(s.kev.updatedAt) : null);
+    apply(els.badgeGhsa, els.badgeGhsaText, "GHSA", s.ghsa, null);
+  }
+
+  function renderKpis() {
+    var items = state.items;
+    var kev = 0;
+    var sev = 0;
+    var ransom = 0;
+    items.forEach(function (item) {
+      if (item.inKev) kev += 1;
+      var s = severityLabel(item.severity);
+      if (s === "critical" || s === "high") sev += 1;
+      if (item.ransomware) ransom += 1;
+    });
+    els.kpiTotal.textContent = String(items.length);
+    els.kpiKev.textContent = String(kev);
+    els.kpiSev.textContent = String(sev);
+    els.kpiRansom.textContent = String(ransom);
+  }
+
+  function renderUpdated() {
+    var stamp = formatDateTime(state.fetchedAt);
+    els.updated.textContent = stamp ? "Updated " + stamp : "Not loaded";
+  }
+
+  function resetBadgesForLoading() {
+    els.badgeKev.className = "sec-badge";
+    els.badgeGhsa.className = "sec-badge";
+    els.badgeKevText.textContent = "CISA KEV";
+    els.badgeGhsaText.textContent = "GHSA";
+  }
+
+  function loadFeed(force) {
+    if (state.loading) return;
+    state.loading = true;
+    state.error = null;
+    els.refresh.disabled = true;
+    resetBadgesForLoading();
+    renderList();
+
+    var url = FEED_URL + (force ? "?refresh=" + Date.now() : "");
+    fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(function (res) {
+        return res.json().then(function (data) {
+          return { status: res.status, data: data };
+        });
+      })
+      .then(function (result) {
+        var data = result.data || {};
+        if (result.status >= 400 || data.ok === false) {
+          state.items = [];
+          state.filtered = [];
+          state.degraded = false;
+          state.sources = data.sources || null;
+          state.fetchedAt = data.fetchedAt || null;
+          state.error = "Live vulnerability feeds are unreachable right now. Please try again shortly.";
+          renderBadges();
+          renderUpdated();
+          renderKpis();
+          renderNotice();
+          return;
+        }
+        state.items = Array.isArray(data.items) ? data.items : [];
+        state.degraded = !!data.degraded;
+        state.sources = data.sources || null;
+        state.fetchedAt = data.fetchedAt || null;
+        state.error = null;
+        renderBadges();
+        renderUpdated();
+        renderKpis();
+        renderNotice();
+        applyFilters();
+      })
+      .catch(function () {
+        state.items = [];
+        state.filtered = [];
+        state.error = "Could not load the vulnerability feed. Check your connection and retry.";
+        renderBadges();
+        renderUpdated();
+        renderKpis();
+        renderNotice();
+      })
+      .then(function () {
+        state.loading = false;
+        els.refresh.disabled = false;
+        renderList();
+      });
+  }
+
+  els.search.addEventListener("input", function (event) {
+    state.query = event.target.value || "";
+    applyFilters();
+  });
+  els.severity.addEventListener("change", function (event) {
+    state.severity = event.target.value;
+    applyFilters();
+  });
+  els.sort.addEventListener("change", function (event) {
+    state.sort = event.target.value;
+    applyFilters();
+  });
+  els.pills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      state.source = pill.getAttribute("data-source") || "all";
+      els.pills.forEach(function (other) {
+        other.setAttribute("aria-pressed", other === pill ? "true" : "false");
+      });
+      applyFilters();
+    });
+  });
+  els.refresh.addEventListener("click", function () {
+    loadFeed(true);
+  });
+
+  loadFeed(false);
+})();
+</script>
+
+{{- end }}{{- /* end main */ -}}
